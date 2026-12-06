@@ -4,7 +4,12 @@ project(VisualNovel)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-add_compile_options(-finput-charset=UTF-8 -fexec-charset=UTF-8)
+
+if(MSVC)
+    add_compile_options(/utf-8)
+elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    add_compile_options(-finput-charset=UTF-8 -fexec-charset=UTF-8)
+endif()
 
 find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
 

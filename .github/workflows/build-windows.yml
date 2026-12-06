@@ -1,0 +1,44 @@
+name: Build Windows Game
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - polina-branch
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Install CMake
+        uses: lukka/get-cmake@latest
+
+      - name: Install SFML 3
+        run: vcpkg install sfml:x64-windows
+
+      - name: Configure project
+        run: cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build game
+        run: cmake --build build --config Release
+
+      - name: Prepare game folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release
+          Copy-Item build/Release/vn.exe release/
+          Copy-Item assets release/ -Recurse
+          Copy-Item "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows/bin/*.dll" release/
+
+      - name: Create archive
+        run: Compress-Archive -Path release/* -DestinationPath VisualNovel-Windows.zip
+
+      - name: Upload Windows game
+        uses: actions/upload-artifact@v4
+        with:
+          name: VisualNovel-Windows
+          path: VisualNovel-Windows.zip
