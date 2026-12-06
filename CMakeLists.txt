@@ -11,6 +11,7 @@ find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
 add_executable(vn
     src/main.cpp
     src/Dialogue.cpp
+    src/Story.cpp
 )
 
 target_link_libraries(vn PRIVATE

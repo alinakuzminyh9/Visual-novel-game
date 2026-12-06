@@ -14,18 +14,21 @@ struct DialogueLine
 class Dialogue
 {
 private:
-
     std::vector<DialogueLine> lines;
+    std::size_t currentLine;
 
-    int currentLine;
+    // Страницы текущей реплики
+    std::vector<std::string> currentPages;
+    std::size_t currentPage;
 
     std::string wrapText(
         const std::string& text,
-        int maxCharacters
-    );
+        const sf::Font& font,
+        unsigned int characterSize,
+        float maxWidth
+    ) const;
 
 public:
-
     Dialogue();
 
     void addLine(
@@ -33,9 +36,23 @@ public:
         const std::string& text
     );
 
+    void clear();
+
     void next();
 
     bool isFinished() const;
+
+    std::size_t getCurrentLine() const;
+
+    std::size_t getCurrentPage() const;
+
+    void setCurrentLine(std::size_t line);
+
+    void setCurrentPage(std::size_t page);
+
+    const std::vector<DialogueLine>& getLines() const;
+
+    void setLines(const std::vector<DialogueLine>& newLines);
 
     void draw(
         sf::RenderWindow& window,

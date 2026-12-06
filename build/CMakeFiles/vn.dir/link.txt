@@ -1,0 +1,1 @@
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/vn.dir/link.d CMakeFiles/vn.dir/src/main.cpp.o CMakeFiles/vn.dir/src/Dialogue.cpp.o CMakeFiles/vn.dir/src/Story.cpp.o -o vn  /usr/lib/x86_64-linux-gnu/libsfml-graphics.so.3.0.2 /usr/lib/x86_64-linux-gnu/libsfml-window.so.3.0.2 /usr/lib/x86_64-linux-gnu/libsfml-system.so.3.0.2

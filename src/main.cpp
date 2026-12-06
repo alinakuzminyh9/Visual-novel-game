@@ -1,8 +1,7 @@
 #include <SFML/Graphics.hpp>
-
-#include "Dialogue.h"
-
 #include <iostream>
+
+#include "Story.h"
 
 int main()
 {
@@ -11,39 +10,29 @@ int main()
         "Visual Novel"
     );
 
+    window.setView(
+      sf::View(
+        sf::FloatRect(
+            {0.f, 0.f},
+            {
+                static_cast<float>(window.getSize().x),
+                static_cast<float>(window.getSize().y)
+            }
+        )
+      )
+    );
+
     sf::Font font;
 
-    if (!font.openFromFile(
-        "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
-    ))
+    if (!font.openFromFile("assets/fonts/DejaVuSerif.ttf"))
     {
         std::cout << "Ошибка загрузки шрифта!" << std::endl;
         return 1;
     }
 
-    Dialogue dialogue;
+    Story story;
 
-    dialogue.addLine(
-        "Мужчина",
-        "Если бы я просто промолчал, спокойно бы шел домой."
-    );
-
-    dialogue.addLine(
-        "Мужчина",
-        "Кажется, мне не обязательно было делиться своим мнением."
-    );
-
-    dialogue.addLine(
-        "",
-        "Начинает идти снег. Голоса приближаются."
-    );
-
-    dialogue.addLine(
-        "Мужчина",
-        "Лёд на реке давно застыл и выглядит толстым."
-    );
-
-
+    
     while (window.isOpen())
     {
         while (const std::optional<sf::Event> event =
@@ -54,25 +43,36 @@ int main()
                 window.close();
             }
 
+            if (const auto* resized = event->getIf<sf::Event::Resized>())
+            {
+              window.setView(
+                sf::View(
+                  sf::FloatRect(
+                    {0.f, 0.f},
+                    {
+                      static_cast<float>(resized->size.x),
+                      static_cast<float>(resized->size.y)
+                    }
+                  )
+                )
+              );
+            }
+
             if (event->is<sf::Event::KeyPressed>())
             {
-                const auto* key =
-                    event->getIf<sf::Event::KeyPressed>();
+              const auto* key =
+                event->getIf<sf::Event::KeyPressed>();
 
-                if (key &&
-                    (key->code == sf::Keyboard::Key::Space ||
-                     key->code == sf::Keyboard::Key::Enter))
-                {
-                    dialogue.next();
-                }
+              if (key)
+             {
+               story.handleKey(key->code);
+             }
             }
         }
 
-        window.clear(
-            sf::Color(40, 45, 55)
-        );
+        window.clear(sf::Color(40, 45, 55));
 
-        dialogue.draw(window, font);
+        story.draw(window, font);
 
         window.display();
     }
