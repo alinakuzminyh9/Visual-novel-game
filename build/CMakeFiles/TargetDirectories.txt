@@ -1,3 +1,0 @@
-/home/Polina/Visual-novel-game/build/CMakeFiles/vn.dir
-/home/Polina/Visual-novel-game/build/CMakeFiles/edit_cache.dir
-/home/Polina/Visual-novel-game/build/CMakeFiles/rebuild_cache.dir
