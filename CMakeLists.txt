@@ -1,9 +1,10 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(VisualNovel)
+project(VisualNovel LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 if(MSVC)
     add_compile_options(/utf-8)
@@ -13,18 +14,20 @@ endif()
 
 find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
 
-if(WIN32)
-    add_executable(vn WIN32
-        src/main.cpp
-        src/Dialogue.cpp
-        src/Story.cpp
-    )
-else()
-    add_executable(vn
-        src/main.cpp
-        src/Dialogue.cpp
-        src/Story.cpp
-    )
+add_executable(vn
+    src/main.cpp
+    src/Dialogue.cpp
+    src/Story.cpp
+)
+
+# Явно указываем, что это консольное приложение,
+# использующее стандартную функцию main().
+set_target_properties(vn PROPERTIES
+    WIN32_EXECUTABLE FALSE
+)
+
+if(MSVC)
+    target_link_options(vn PRIVATE /SUBSYSTEM:CONSOLE)
 endif()
 
 target_link_libraries(vn PRIVATE
