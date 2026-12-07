@@ -13,11 +13,19 @@ endif()
 
 find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
 
-add_executable(vn
-    src/main.cpp
-    src/Dialogue.cpp
-    src/Story.cpp
-)
+if(WIN32)
+    add_executable(vn WIN32
+        src/main.cpp
+        src/Dialogue.cpp
+        src/Story.cpp
+    )
+else()
+    add_executable(vn
+        src/main.cpp
+        src/Dialogue.cpp
+        src/Story.cpp
+    )
+endif()
 
 target_link_libraries(vn PRIVATE
     SFML::Graphics

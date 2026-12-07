@@ -7,7 +7,40 @@
 #include <iomanip>
 #include <cstdio>
 #include <limits>
+#include <filesystem>
+#include <cstdlib>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
+// Определение расположения файла сохранения
+std::filesystem::path getSaveFilePath()
+{
+    std::filesystem::path directory;
+
+#ifdef _WIN32
+    const char* appData = std::getenv("APPDATA");
+
+    if (appData != nullptr)
+        directory = appData;
+    else
+        directory = std::filesystem::current_path();
+
+    directory /= "VisualNovel";
+
+#else
+    const char* home = std::getenv("HOME");
+
+    if (home != nullptr)
+        directory = std::filesystem::path(home) / ".local" / "share" / "VisualNovel";
+    else
+        directory = std::filesystem::current_path() / "VisualNovel";
+#endif
+
+    std::filesystem::create_directories(directory);
+
+    return directory / "save.txt";
+}
 
 // Преобразование UTF-8 в строку SFML
 sf::String convertText(const std::string& text)
@@ -84,7 +117,7 @@ void Story::returnToMenu()
 // Загрузка сохранения
 bool Story::loadSave()
 {
-    std::ifstream file("save.txt");
+    std::ifstream file(getSaveFilePath());
 
     if (!file.is_open())
     {
@@ -201,12 +234,15 @@ bool Story::loadSave()
 // Сохранение прогресса
 void Story::saveProgress()
 {
-    std::ofstream file("save.tmp");
+    std::filesystem::path savePath = getSaveFilePath();
+
+    std::filesystem::path tempPath = savePath;
+    tempPath += ".tmp";
+
+    std::ofstream file(tempPath, std::ios::trunc);
 
     if (!file.is_open())
-    {
         return;
-    }
 
     file << "VN_SAVE 1\n";
 
@@ -237,8 +273,33 @@ void Story::saveProgress()
 
     file.close();
 
-    // Переносим временный файл на место основного сохранения
-    std::rename("save.tmp", "save.txt");
+    if (!file)
+        return;
+
+#ifdef _WIN32
+
+    // В Windows заменяем старое сохранение новым
+    if (!MoveFileExW(
+        tempPath.c_str(),
+        savePath.c_str(),
+        MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+    {
+        std::error_code error;
+        std::filesystem::remove(tempPath, error);
+    }
+
+#else
+
+    std::error_code error;
+
+    std::filesystem::rename(tempPath, savePath, error);
+
+    if (error)
+    {
+        std::filesystem::remove(tempPath, error);
+    }
+
+#endif
 }
 
 
