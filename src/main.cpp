@@ -1,14 +1,19 @@
+
 #include <SFML/Graphics.hpp>
+#include "MusicManager.h"
 #include <iostream>
 #include <optional>
+
 
 int main()
 {
     sf::RenderWindow window(sf::VideoMode({1280u, 720u}), "Визуальная новелла");
     window.setFramerateLimit(60);
+    MusicManager musicManager;
+    musicManager.playMusic("assets/Music/menu.mp3.mp3");
 
     sf::Font font;
-    if (!font.openFromFile("assets/fonts/arial.ttf"))
+    if (!font.openFromFile("assets/fonts/DejaVuSans.ttf"))
     {
         std::cout << "Ошибка: не найден шрифт!\n";
         std::cout << "Положи файл .ttf в папку assets/fonts/\n";
