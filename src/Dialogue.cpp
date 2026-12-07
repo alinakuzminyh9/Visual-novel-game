@@ -13,10 +13,25 @@ Dialogue::Dialogue()
 
 void Dialogue::addLine(
     const std::string& characterName,
-    const std::string& text
+    const std::string& text,
+    const std::string& backgroundPath
 )
 {
-    lines.push_back({characterName, text});
+    lines.push_back({
+        characterName,
+        text,
+        backgroundPath
+    });
+}
+
+const std::string& Dialogue::getCurrentBackgroundPath() const
+{
+    static const std::string emptyPath;
+
+    if (lines.empty() || currentLine >= lines.size())
+        return emptyPath;
+
+    return lines[currentLine].backgroundPath;
 }
 
 

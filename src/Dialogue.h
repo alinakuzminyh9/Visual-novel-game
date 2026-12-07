@@ -9,12 +9,14 @@ struct DialogueLine
 {
     std::string characterName;
     std::string text;
+    std::string backgroundPath;
 };
 
 class Dialogue
 {
 private:
     std::vector<DialogueLine> lines;
+
     std::size_t currentLine;
 
     // Страницы текущей реплики
@@ -33,21 +35,21 @@ public:
 
     void addLine(
         const std::string& characterName,
-        const std::string& text
+        const std::string& text,
+        const std::string& backgroundPath = ""
     );
 
-    void clear();
+    const std::string& getCurrentBackgroundPath() const;
 
+    void clear();
     void next();
 
     bool isFinished() const;
 
     std::size_t getCurrentLine() const;
-
     std::size_t getCurrentPage() const;
 
     void setCurrentLine(std::size_t line);
-
     void setCurrentPage(std::size_t page);
 
     const std::vector<DialogueLine>& getLines() const;

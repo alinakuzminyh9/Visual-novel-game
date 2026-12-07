@@ -20,6 +20,11 @@ private:
 
     Dialogue dialogue;
 
+    // Фоновое изображение
+    sf::Texture backgroundTexture;
+    std::string currentBackgroundPath;
+    bool backgroundLoaded = false;
+
     bool choosing;
     bool inMenu;
     bool hasSave;
@@ -47,6 +52,10 @@ private:
     bool loadSave();
     void saveProgress();
     void returnToMenu();
+
+    // Работа с фоновыми изображениями
+    void loadBackground(const std::string& path);
+    void drawBackground(sf::RenderWindow& window);
 
 public:
     Story();

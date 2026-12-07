@@ -10,6 +10,7 @@
 #include <limits>
 #include <filesystem>
 #include <cstdlib>
+#include <iostream>
 #ifdef _WIN32
 #define NOMINMAX
 #include <windows.h>
@@ -122,22 +123,16 @@ bool Story::loadSave()
     std::ifstream file(getSaveFilePath());
 
     if (!file.is_open())
-    {
         return false;
-    }
 
     std::string signature;
     int version;
 
     if (!(file >> signature >> version))
-    {
         return false;
-    }
 
-    if (signature != "VN_SAVE" || version != 1)
-    {
+    if (signature != "VN_SAVE" || version != 2)
         return false;
-    }
 
     std::size_t savedLine;
     std::size_t savedPage;
@@ -182,7 +177,8 @@ bool Story::loadSave()
 
         if (!(file
             >> std::quoted(line.characterName)
-            >> std::quoted(line.text)))
+            >> std::quoted(line.text)
+            >> std::quoted(line.backgroundPath)))
         {
             return false;
         }
@@ -193,9 +189,7 @@ bool Story::loadSave()
     std::size_t choiceCount;
 
     if (!(file >> choiceCount) || choiceCount > 100)
-    {
         return false;
-    }
 
     std::vector<std::string> savedChoices;
 
@@ -204,17 +198,13 @@ bool Story::loadSave()
         std::string choice;
 
         if (!(file >> std::quoted(choice)))
-        {
             return false;
-        }
 
         savedChoices.push_back(choice);
     }
 
     if (savedLine > lineCount)
-    {
         return false;
-    }
 
     // Восстанавливаем состояние игры
     dialogue.setLines(savedLines);
@@ -229,6 +219,16 @@ bool Story::loadSave()
 
     choices = savedChoices;
 
+    // Восстанавливаем фоновое изображение
+    currentBackgroundPath.clear();
+    backgroundLoaded = false;
+
+    const std::string& backgroundPath =
+        dialogue.getCurrentBackgroundPath();
+
+    if (!backgroundPath.empty())
+        loadBackground(backgroundPath);
+
     return true;
 }
 
@@ -237,7 +237,6 @@ bool Story::loadSave()
 void Story::saveProgress()
 {
     std::filesystem::path savePath = getSaveFilePath();
-
     std::filesystem::path tempPath = savePath;
     tempPath += ".tmp";
 
@@ -246,7 +245,7 @@ void Story::saveProgress()
     if (!file.is_open())
         return;
 
-    file << "VN_SAVE 1\n";
+    file << "VN_SAVE 2\n";
 
     file
         << dialogue.getCurrentLine() << " "
@@ -262,7 +261,8 @@ void Story::saveProgress()
     {
         file
             << std::quoted(line.characterName) << " "
-            << std::quoted(line.text)
+            << std::quoted(line.text) << " "
+            << std::quoted(line.backgroundPath)
             << "\n";
     }
 
@@ -280,7 +280,6 @@ void Story::saveProgress()
 
 #ifdef _WIN32
 
-    // В Windows заменяем старое сохранение новым
     if (!MoveFileExW(
         tempPath.c_str(),
         savePath.c_str(),
@@ -293,7 +292,6 @@ void Story::saveProgress()
 #else
 
     std::error_code error;
-
     std::filesystem::rename(tempPath, savePath, error);
 
     if (error)
@@ -315,12 +313,12 @@ void Story::loadBeginning()
 
     dialogue.addLine(
         "...",
-        "Мужчина шел вечером с работы по пустынной улице."
+        "Мужчина шел вечером с работы по пустынной улице.", "assets/images/scene_01.png"
     );
 
     dialogue.addLine(
         "...",
-        "На повороте он встречает трех агрессивно настроенных мужчин. Они, заметив его, спросили, кто самый лучший политик."
+        "На повороте он встречает трех агрессивно настроенных мужчин. Они, заметив его, спросили, кто самый лучший политик.", "assets/images/scene_02.png"
     );
 
     dialogue.addLine(
@@ -330,7 +328,7 @@ void Story::loadBeginning()
 
     dialogue.addLine(
         "...",
-        "Мужчина быстро бежит по заснеженному лесу, вдалеке слышаться крики. Кажется он от кого-то убегает."
+        "Мужчина быстро бежит по заснеженному лесу, вдалеке слышаться крики. Кажется он от кого-то убегает.", "assets/images/scene_03.png"
     );
 
     dialogue.addLine(
@@ -340,7 +338,7 @@ void Story::loadBeginning()
 
     dialogue.addLine(
         "...",
-        "Начинает идти снег, голоса приближаются."
+        "Начинает идти снег, голоса приближаются.", "assets/images/scene_04.jpg"
     );
 
     dialogue.addLine(
@@ -559,17 +557,17 @@ void Story::loadForestPath()
 
     dialogue.addLine(
         "...",
-        "Мужчина резко оборачивается - на углу виднеются три мужских силуета и они напрявляются точно в его сторону. Он моментально начинает двигаться в сторону леса. Как и ожидалось: снег сильно заструдняет передвижение, но на первых порах адреналин помогает преодолеть сильное сопротивление."
+        "Мужчина резко оборачивается - на углу виднеются три мужских силуета и они напрявляются точно в его сторону. Он моментально начинает двигаться в сторону леса. Как и ожидалось: снег сильно заструдняет передвижение, но на первых порах адреналин помогает преодолеть сильное сопротивление.", "assets/images/scene_les_01.jpg"
     );
 
     dialogue.addLine(
         "...",
-        "Спустя пару минут начинают неметь голени от снега, вся ткань до колена промокла. Рыхлые сугробы легко проминаются под весом мужчины, но продолжать бежать по ним становится тяжелее."
+        "Спустя пару минут начинают неметь голени от снега, вся ткань до колена промокла. Рыхлые сугробы легко проминаются под весом мужчины, но продолжать бежать по ним становится тяжелее.", "assets/images/scene_les_01.jpg"
     );
 
     dialogue.addLine(
         "...",
-        "Наконец он видит что-то, что может его укрыть. Вдалеке виднеются три поваленных ели. Увидят ли его преследователи?"
+        "Наконец он видит что-то, что может его укрыть. Вдалеке виднеются три поваленных ели. Увидят ли его преследователи?", "assets/images/scene_les_01.jpg"
     );
 
     choiceType = ChoiceType::Forest;
@@ -585,7 +583,7 @@ void Story::loadForestEnding(bool lookBack)
     {
         dialogue.addLine(
             "...",
-            "Мужчина решает обернуться. Голова гудит, дыхание почти сорвано, кажестя ему всё еще мерещатся собственные шаги по снегу, либо же это идут они. Лучше не тратить сейчас время на выяснения."
+            "Мужчина решает обернуться. Голова гудит, дыхание почти сорвано, кажестя ему всё еще мерещатся собственные шаги по снегу, либо же это идут они. Лучше не тратить сейчас время на выяснения.", "assets/images/scene_les_01.jpg"
         );
     }
     else
@@ -603,7 +601,7 @@ void Story::loadForestEnding(bool lookBack)
 
     dialogue.addLine(
         "...",
-        "Наконец, мужчина приваливается спиной к самой нижней ели и выдыхает."
+        "Наконец, мужчина приваливается спиной к самой нижней ели и выдыхает.", "assets/images/scene_les_02.jpg"
     );
 
     dialogue.addLine(
@@ -628,12 +626,12 @@ void Story::loadRiverPath()
 
     dialogue.addLine(
         "...",
-        "Мужчина резко оборачивается - на углу виднеются три мужских силуета и они напрявляются точно в его сторону. Он понимает, что пересекать реку его преследователи точно не станут. Мужчина начинает сбегать вниз к берегу, его ботинки цепляют небольшие голые кустарнички, снег попадает на голени."
+        "Мужчина резко оборачивается - на углу виднеются три мужских силуета и они напрявляются точно в его сторону. Он понимает, что пересекать реку его преследователи точно не станут. Мужчина начинает сбегать вниз к берегу, его ботинки цепляют небольшие голые кустарнички, снег попадает на голени.", "assets/images/scene_04.jpg"
     );
 
     dialogue.addLine(
         "...",
-        "Около самого льда он останавливается. Вроде бы он выглядит прочным, тем более зима длится уже 2 месяца, должен был сформироваться толстый промерзший слой. Медлить нет времени, мужчина аккуратно ступает по ледяной поверхности, переходя на быстрый шаг."
+        "Около самого льда он останавливается. Вроде бы он выглядит прочным, тем более зима длится уже 2 месяца, должен был сформироваться толстый промерзший слой. Медлить нет времени, мужчина аккуратно ступает по ледяной поверхности, переходя на быстрый шаг.", "assets/images/scene01_reka.jpg"
     );
 
     dialogue.addLine(
@@ -648,7 +646,12 @@ void Story::loadRiverPath()
 
     dialogue.addLine(
         "...",
-        "Мужчина накидывает на себя капюшон и прячет лицо за воротником, грубый ветер и снег режут лицо, затрудняя возможность видеть. Осталось еще немного и он пересечет середину реки. Внезапно его нога проваливается вниз. Паника вытесняет все мысли, он машинально старается оставить на поверхности как можно больше своего тела. Под его правой рукой начинает трещать лёд."
+        "Мужчина накидывает на себя капюшон и прячет лицо за воротником, грубый ветер и снег режут лицо, затрудняя возможность видеть. Осталось еще немного и он пересечет середину реки."
+    );
+
+    dialogue.addLine(
+        "...",
+        "Внезапно его нога проваливается вниз. Паника вытесняет все мысли, он машинально старается оставить на поверхности как можно больше своего тела. Под его правой рукой начинает трещать лёд.", "assets/images/scene_02_reka.jpg"
     );
 
     choiceType = ChoiceType::River;
@@ -662,7 +665,7 @@ void Story::loadRiverRescue()
 
     dialogue.addLine(
         "...",
-        "Поверхность под мужчиной разламывается, он полностью погружается под воду."
+        "Поверхность под мужчиной разламывается, он полностью погружается под воду.", "assets/images/scene03_reka_good.jpg"
     );
 
     dialogue.addLine(
@@ -682,12 +685,12 @@ void Story::loadRiverDeath()
 
     dialogue.addLine(
         "...",
-        "Вторая нога мужчины соскальзывает в воду, всё его сознание сконцентрировалось только на мысли о том, чтобы выжить. Он медленно продвигается вперед, вытскивая конечности на сушу. Уроки ОБЖ учили, что самое главное занять как можно большую площадь и ползти в безопасное направление. Сзади опасно, поэтому ему остается двигаться в изначальном направлении."
+        "Вторая нога мужчины соскальзывает в воду, всё его сознание сконцентрировалось только на мысли о том, чтобы выжить. Он медленно продвигается вперед, вытскивая конечности на сушу. Уроки ОБЖ учили, что самое главное занять как можно большую площадь и ползти в безопасное направление. Сзади опасно, поэтому ему остается двигаться в изначальном направлении.", "assets/images/scene_02_reka.jpg"
     );
 
     dialogue.addLine(
         "...",
-        "Наконец он достигает противоположного берега. Кажется прошла вечность с тех пор, как он спасся. Весь предыдущий день кажется сном. Он уже и забыл, что за ним гнались. К ногам возвращается чувствительность, но ненадолго: они начинают онемевать от холода. Ладоней он не чувствует по тем же причинам. Он поднимается на ноги и бредёт к лесу."
+        "Наконец он достигает противоположного берега. Кажется прошла вечность с тех пор, как он спасся. Весь предыдущий день кажется сном. Он уже и забыл, что за ним гнались. К ногам возвращается чувствительность, но ненадолго: они начинают онемевать от холода. Ладоней он не чувствует по тем же причинам. Он поднимается на ноги и бредёт к лесу.", "assets/images/scene03_reka_bad.jpg"
     );
 
     dialogue.addLine(
@@ -697,12 +700,17 @@ void Story::loadRiverDeath()
 
     dialogue.addLine(
         "...",
-        "Мужчина осматривает чащу и замечает небольшую дорожку, ведущую вглубь. Кажется сюда ходят не так часто. Чтобы хоть как-то согреть руки, он кладёт их под шапку. Ледяной ветер и снег моментально достигают его ушей. Главное продержаться еще двадцать минут и он будет в тепле. Тропинка всё хуже проглядывается на снегу, возможно он уже сошел с неё и бредёт в неизвестном направлении."
+        "Мужчина осматривает чащу и замечает небольшую дорожку, ведущую вглубь. Кажется сюда ходят не так часто."
     );
 
     dialogue.addLine(
         "...",
-        "Внезапно он чувствует, как летит вниз. Из-за метели он не заметил глубокий овраг и оступился. Он приземляется на свою ногу, она изгибается в другую сторону. Мужчина кричит от боли. Кажется, это конец."
+        "Чтобы хоть как-то согреть руки, он кладёт их под шапку. Ледяной ветер и снег моментально достигают его ушей. Главное продержаться еще двадцать минут и он будет в тепле. Тропинка всё хуже проглядывается на снегу, возможно он уже сошел с неё и бредёт в неизвестном направлении.", "assets/images/scene04_reka_bad.png"
+    );
+
+    dialogue.addLine(
+        "...",
+        "Внезапно он чувствует, как летит вниз. Из-за метели он не заметил глубокий овраг и оступился. Он приземляется на свою ногу, она изгибается в другую сторону. Мужчина кричит от боли. Кажется, это конец.", "assets/images/scene05_reka_bad.png"
     );
 
     dialogue.addLine(
@@ -721,6 +729,22 @@ void Story::draw(
     const sf::Font& font
 )
 {
+    // Загрузка фона
+    if (inMenu)
+    {
+        loadBackground("assets/images/menu.jpg");
+    }
+    else
+    {
+        const std::string& path =
+            dialogue.getCurrentBackgroundPath();
+
+        if (!path.empty())
+            loadBackground(path);
+    }
+
+    // Отображение фона
+    drawBackground(window);
     float windowWidth =
         static_cast<float>(window.getSize().x);
 
@@ -832,6 +856,20 @@ void Story::draw(
     {
         if (endingNumber != 0)
         {
+            // Выбор изображения для концовки
+            if (endingNumber == 1)
+            {
+                loadBackground("assets/images/theEnd_les.jpg");
+            }
+            else if (endingNumber == 2)
+            {
+                loadBackground("assets/images/theEnd_reka_good.jpg");
+            }
+            else if (endingNumber == 3)
+            {
+                loadBackground("assets/images/theEnd_reka_bad.jpg");
+            }
+
             sf::Text endingText(font);
 
             std::string text =
@@ -856,7 +894,6 @@ void Story::draw(
             );
 
             window.draw(endingText);
-
 
             sf::Text hint(font);
 
@@ -890,7 +927,6 @@ void Story::draw(
 
         return;
     }
-
 
     // ОБЫЧНЫЙ ДИАЛОГ
     if (!choosing)
@@ -999,4 +1035,42 @@ void Story::draw(
     );
 
     window.draw(hint);
+}
+
+void Story::loadBackground(const std::string& path)
+{
+    if (path.empty() || path == currentBackgroundPath)
+        return;
+
+    if (backgroundTexture.loadFromFile(path))
+    {
+        currentBackgroundPath = path;
+        backgroundLoaded = true;
+    }
+    else
+    {
+        std::cerr << "Не удалось загрузить фон: "
+                  << path << std::endl;
+    }
+}
+
+
+void Story::drawBackground(sf::RenderWindow& window)
+{
+    if (!backgroundLoaded)
+        return;
+
+    sf::Sprite background(backgroundTexture);
+
+    sf::Vector2u textureSize = backgroundTexture.getSize();
+    sf::Vector2u windowSize = window.getSize();
+
+    background.setScale(
+        sf::Vector2f(
+            static_cast<float>(windowSize.x) / textureSize.x,
+            static_cast<float>(windowSize.y) / textureSize.y
+        )
+    );
+
+    window.draw(background);
 }
