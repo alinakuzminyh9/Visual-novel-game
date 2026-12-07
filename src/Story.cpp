@@ -3,6 +3,7 @@
 #include <SFML/Graphics.hpp>
 
 #include <string>
+#include <system_error>
 #include <fstream>
 #include <iomanip>
 #include <cstdio>
@@ -10,6 +11,7 @@
 #include <filesystem>
 #include <cstdlib>
 #ifdef _WIN32
+#define NOMINMAX
 #include <windows.h>
 #endif
 

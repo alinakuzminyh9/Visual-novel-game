@@ -2,6 +2,8 @@
 
 #include <filesystem>
 #include <optional>
+#include <string>
+#include <system_error>
 
 #ifdef _WIN32
 #define NOMINMAX
