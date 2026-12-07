@@ -1,9 +1,12 @@
+
+
 #include <SFML/Graphics.hpp>
 
 #include <filesystem>
 #include <optional>
 #include <string>
 #include <system_error>
+#include <iostream>
 
 #ifdef _WIN32
 #define NOMINMAX
@@ -11,6 +14,7 @@
 #endif
 
 #include "Story.h"
+#include "MusicManager.h"
 
 int main(int argc, char* argv[])
 {
@@ -89,6 +93,13 @@ int main(int argc, char* argv[])
     }
 
     Story story;
+
+MusicManager musicManager;
+
+if (!musicManager.playMusic("assets/Music/menu.mp3.mp3"))
+{
+    std::cerr << "Не удалось загрузить музыку меню!\n";
+}
 
     while (window.isOpen())
     {

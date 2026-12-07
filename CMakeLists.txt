@@ -12,12 +12,13 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     add_compile_options(-finput-charset=UTF-8 -fexec-charset=UTF-8)
 endif()
 
-find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
+find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System Audio)
 
 add_executable(vn
     src/main.cpp
     src/Dialogue.cpp
     src/Story.cpp
+    src/MusicManager.cpp
 )
 
 # Явно указываем, что это консольное приложение,
@@ -34,4 +35,11 @@ target_link_libraries(vn PRIVATE
     SFML::Graphics
     SFML::Window
     SFML::System
+    SFML::Audio
+)
+
+add_custom_command(TARGET vn POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    "${CMAKE_SOURCE_DIR}/assets"
+    "$<TARGET_FILE_DIR:vn>/assets"
 )
