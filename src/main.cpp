@@ -1,50 +1,150 @@
 
+
 #include <SFML/Graphics.hpp>
-#include "MusicManager.h"
-#include <iostream>
+
+#include <filesystem>
 #include <optional>
+#include <string>
+#include <system_error>
+#include <iostream>
 
+#ifdef _WIN32
+#define NOMINMAX
+#include <windows.h>
+#endif
 
-int main()
+#include "Story.h"
+#include "MusicManager.h"
+
+int main(int argc, char* argv[])
 {
-    sf::RenderWindow window(sf::VideoMode({1280u, 720u}), "Визуальная новелла");
-    window.setFramerateLimit(60);
-    MusicManager musicManager;
-    musicManager.playMusic("assets/Music/menu.mp3.mp3");
+    // Устанавливаем рабочую папку рядом с exe
+#ifdef _WIN32
+
+    wchar_t exePath[MAX_PATH];
+
+    DWORD length = GetModuleFileNameW(
+        nullptr,
+        exePath,
+        MAX_PATH
+    );
+
+    if (length > 0 && length < MAX_PATH)
+    {
+        std::filesystem::path executablePath(
+            std::wstring(exePath, length)
+        );
+
+        std::filesystem::current_path(
+            executablePath.parent_path()
+        );
+    }
+
+#else
+
+    if (argc > 0)
+    {
+        std::error_code error;
+
+        auto executablePath =
+            std::filesystem::absolute(argv[0], error);
+
+        if (!error)
+        {
+            std::filesystem::current_path(
+                executablePath.parent_path(),
+                error
+            );
+        }
+    }
+
+#endif
+
+    sf::RenderWindow window(
+        sf::VideoMode({1280, 720}),
+        "Visual Novel"
+    );
+
+    window.setView(
+        sf::View(
+            sf::FloatRect(
+                {0.f, 0.f},
+                {
+                    static_cast<float>(window.getSize().x),
+                    static_cast<float>(window.getSize().y)
+                }
+            )
+        )
+    );
 
     sf::Font font;
-    if (!font.openFromFile("assets/fonts/DejaVuSans.ttf"))
+
+    if (!font.openFromFile("assets/fonts/DejaVuSerif.ttf"))
     {
-        std::cout << "Ошибка: не найден шрифт!\n";
-        std::cout << "Положи файл .ttf в папку assets/fonts/\n";
+#ifdef _WIN32
+        MessageBoxW(
+            nullptr,
+            L"Не удалось загрузить шрифт игры!",
+            L"Visual Novel",
+            MB_OK | MB_ICONERROR
+        );
+#endif
         return 1;
     }
 
-    sf::Text text(font, "Привет! Это начало новеллы.\nНажми ПРОБЕЛ, чтобы продолжить.", 28);
-    text.setFillColor(sf::Color::White);
-    text.setPosition({50.f, 550.f});
+    Story story;
+
+MusicManager musicManager;
+
+if (!musicManager.playMusic("assets/Music/menu.mp3.mp3"))
+{
+    std::cerr << "Не удалось загрузить музыку меню!\n";
+}
 
     while (window.isOpen())
     {
-        while (const std::optional event = window.pollEvent())
+        while (const std::optional<sf::Event> event =
+            window.pollEvent())
         {
             if (event->is<sf::Event::Closed>())
-                window.close();
-
-            if (const auto* key = event->getIf<sf::Event::KeyPressed>())
             {
-                if (key->code == sf::Keyboard::Key::Space)
+                window.close();
+            }
+
+            if (const auto* resized =
+                event->getIf<sf::Event::Resized>())
+            {
+                window.setView(
+                    sf::View(
+                        sf::FloatRect(
+                            {0.f, 0.f},
+                            {
+                                static_cast<float>(resized->size.x),
+                                static_cast<float>(resized->size.y)
+                            }
+                        )
+                    )
+                );
+            }
+
+            if (event->is<sf::Event::KeyPressed>())
+            {
+                const auto* key =
+                    event->getIf<sf::Event::KeyPressed>();
+
+                if (key)
                 {
-                    text.setString("Отлично! Теперь можно делать выборы.");
+                    story.handleKey(key->code);
                 }
             }
         }
 
-        window.clear(sf::Color(25, 25, 45));
-        window.draw(text);
+        window.clear(sf::Color(40, 45, 55));
+
+        story.draw(window, font);
+
         window.display();
     }
 
     return 0;
 }
-
