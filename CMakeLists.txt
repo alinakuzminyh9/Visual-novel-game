@@ -43,3 +43,15 @@ add_custom_command(TARGET vn POST_BUILD
     "${CMAKE_SOURCE_DIR}/assets"
     "$<TARGET_FILE_DIR:vn>/assets"
 )
+
+add_custom_command(TARGET vn POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    "${CMAKE_SOURCE_DIR}/assets"
+    "$<TARGET_FILE_DIR:vn>/assets"
+)
+=======
+)
+# Копирование ресурсов в папку сборки
+file(COPY ${CMAKE_SOURCE_DIR}/assets
+     DESTINATION ${CMAKE_BINARY_DIR})
+>>>>>>> Stashed changes
